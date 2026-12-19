@@ -10,7 +10,13 @@
 <meta name="apple-mobile-web-app-title" content="Écran">
 <meta name="theme-color" content="#0c0d10">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* L'icône d'écran d'accueil doit rouvrir la page avec la clé : manifeste écrit ici, avec le lien complet */
+(function(){var k='',m=/[#?&]k=([A-Za-z0-9_-]{43})/.exec(location.hash+location.search);if(m)k=m[1];else{try{k=localStorage.getItem('mur-cle')||''}catch(e){}}
+var base=location.origin+location.pathname,mf={name:'Écran mural',short_name:'Écran',start_url:base+(k?'#k='+k:''),scope:base,display:'standalone',background_color:'#0c0d10',theme_color:'#0c0d10',icons:[{src:base+'icone.png',sizes:'512x512',type:'image/png'}]};
+var l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(mf));document.head.appendChild(l);
+if(k&&!m){try{history.replaceState(null,'',base+'#k='+k)}catch(e){}}})();
+</script>
 <link rel="apple-touch-icon" href="icone.png">
 <style>
 :root{color-scheme:dark;--bg:#0c0d10;--card:#16171b;--card2:#1d1f24;--line:rgba(255,255,255,.07);--ink:#f2f2f4;--mute:#8b8f98;--soft:#c9ccd3;--foot:#5aa2ff;--hdj:#e8c15a;--reeduc:#e8c15a;--reste:#e58fcf;--now:#ff9f0a;--dot:rgba(255,255,255,.18)}
@@ -130,7 +136,7 @@ const T=x=>{const m=String(x).match(/(\d{1,2})\s*h\s*(\d{2})?/);return m?(+m[1])
 const prends=d=>{D=d;M=d.meteo;urg=d.urgences||[];plan=[];(d.journee||[]).forEach(it=>{const p=String(it.heure||'').split(/[–-]/);const a=T(p[0]);let b=p[1]!==undefined?(/minuit/i.test(p[1])?24:T(p[1])):null;if(a!==null&&b!==null&&b<=a&&b<=6)b+=24;if(a!==null&&b!==null&&b>a)plan.push({...it,a,b})})};
 /* Clé : dans le lien la première fois, puis gardée sur l'appareil */
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
-let cle='';try{const m=/(?:^#|&)k=([A-Za-z0-9_-]{43})/.exec(location.hash);if(m){cle=m[1];localStorage.setItem('mur-cle',cle)}else cle=localStorage.getItem('mur-cle')||''}catch(e){const m=/k=([A-Za-z0-9_-]{43})/.exec(location.hash);cle=m?m[1]:''}
+let cle='';try{const m=/[#?&]k=([A-Za-z0-9_-]{43})/.exec(location.hash+location.search);if(m){cle=m[1];localStorage.setItem('mur-cle',cle)}else cle=localStorage.getItem('mur-cle')||''}catch(e){const m=/k=([A-Za-z0-9_-]{43})/.exec(location.hash);cle=m?m[1]:''}
 const msg=t=>{$('mmsg').textContent=t;$('mmsg').hidden=!t};
 let sig='';
 const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a donné : il contient la clé.');return}
