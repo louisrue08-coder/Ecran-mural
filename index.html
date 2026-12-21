@@ -140,6 +140,26 @@ body.mnuit #mur .card{background:#0a0a0b;border-color:#1c1d20;-webkit-backdrop-f
 #mur .sem .mt h2{white-space:nowrap}
 @media (max-aspect-ratio:1/1){#mur .sem:not(.serre) .seml .b{grid-template-columns:auto minmax(0,1fr);gap:0 2vmin}#mur .sem:not(.serre) .seml .b em{grid-column:2}}
 @media (min-aspect-ratio:1/1){#mur .seml{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:1.5vmin 2.5vmin}#mur .seml .b{font-size:4.8vmin}#mur .urgl li .x{-webkit-line-clamp:5}}
+/* ===== Style A, version jour (6 h - 18 h) : verre clair, halo de la couleur du moment ===== */
+body.jour{color-scheme:light;--bg:#eef0f4;--card:rgba(255,255,255,.6);--card2:rgba(255,255,255,.75);--line:rgba(255,255,255,.9);--ink:#15171c;--mute:#5f6470;--soft:#2f333b;--acc:#15171c;--foot:#1f63d1;--hdj:#8f6400;--reeduc:#8f6400;--reste:#b03a8f;--now:#c45a00;--tagink:#fff;--tabbg:rgba(255,255,255,.7);--dot:rgba(0,0,0,.18);--ring:#b6b8bf;--nowline:#15171c;--hi:inset 0 1px 0 rgba(255,255,255,.95);--sh:0 12px 32px rgba(40,50,80,.10);--glass:blur(26px) saturate(170%);--m:#7fb2ff}
+body.jour[data-m=hdj],body.jour[data-m=reeduc]{--m:#f2c64f}body.jour[data-m=foot]{--m:#7fb2ff}body.jour[data-m=reste]{--m:#f2a6dc}
+html:has(body.jour){background:#eef0f4}
+body.jour::before{opacity:.55}body.jour::after{background:#9cc3ff;opacity:.35}
+body.jour .tabs{background:rgba(255,255,255,.55)}
+body.jour .tabs button[aria-selected=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+body.jour .urg .n{background:rgba(20,25,40,.06)}
+body.jour .nx>span.now{background:color-mix(in srgb,var(--c) 14%,rgba(255,255,255,.7));border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+body.jour .it{border-top-color:rgba(20,25,40,.07)}
+body.jour .sd.sel{background:rgba(255,255,255,.9)}
+body.jour .lane{background:rgba(20,25,40,.04)}
+body.jour .av .q{background:rgba(20,25,40,.05)}
+body.jour #mur{background:var(--bg)}
+body.jour #mur::before{opacity:.55}body.jour #mur::after{background:#9cc3ff;opacity:.35}
+body.jour #mur .card,body.jour #mur li{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.95);box-shadow:var(--hi),0 8px 24px rgba(40,50,80,.08)}
+body.jour #mur .card.now{background:color-mix(in srgb,var(--c) 14%,rgba(255,255,255,.7));border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+body.jour #mur li.encours{background:color-mix(in srgb,var(--c) 13%,rgba(255,255,255,.7));border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+body.jour #mur .urgl li .h{background:rgba(20,25,40,.06)}
+body.jour #mur .seml li.auj{border-color:rgba(20,25,40,.22);background:rgba(255,255,255,.92)}
 </style>
 </head>
 <body>
@@ -157,7 +177,7 @@ const todayStr=()=>{const d=nowP();return `${d.getFullYear()}-${String(d.getMont
 const grp=c=>c==='foot'?'Foot':(c==='hdj'||c==='reeduc')?'Travail':'Perso';
 const hm=x=>{const h=Math.floor(x),m=Math.round((x-h)*60);if(h===24&&!m)return 'minuit';return (h%24)+' h'+(m?' '+String(m).padStart(2,'0'):'')};
 const dans=x=>{const m=Math.round(x*60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'')};
-const theme=()=>{document.body.classList.remove('jour')};theme();
+const theme=()=>{const h=nowP().getHours();document.body.classList.toggle('jour',h>=6&&h<18&&!document.body.classList.contains('mnuit'))};theme();
 const ICO={
 sun:'<circle cx="32" cy="32" r="12" fill="#f2c14e"/><g stroke="#f2c14e" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>',
 part:'<circle cx="24" cy="24" r="10" fill="#f2c14e"/><g stroke="#f2c14e" stroke-width="3.5" stroke-linecap="round"><path d="M24 4v5M4 24h5M10 10l3.5 3.5M38 10l-3.5 3.5"/></g><path d="M20 50h28a10 10 0 0 0 0-20 14 14 0 0 0-27 4 8 8 0 0 0-1 16z" fill="#dfe4f3"/>',
