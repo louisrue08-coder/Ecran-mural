@@ -123,6 +123,23 @@ body[data-m=hdj],body[data-m=reeduc]{--m:#e8c15a}body[data-m=foot]{--m:#5aa2ff}b
 #mur .urgl li:first-child .h{background:var(--c);color:#111}
 body.mnuit #mur::before,body.mnuit #mur::after{opacity:.06}
 body.mnuit #mur .card{background:#0a0a0b;border-color:#1c1d20;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+/* Ta semaine (21/12/2026) : un jour par ligne, forme + couleur, légende en bas */
+#mur .seml{display:flex;flex-direction:column;gap:1.5vmin}
+#mur .seml li{grid-template-columns:15vmin minmax(0,1fr);gap:0 2.6vmin;padding:2vmin 3vmin;align-items:center}
+#mur .seml .j{font-size:4.2vmin;line-height:1.1;color:var(--mute)}
+#mur .seml .j b{display:block;font-weight:600;font-size:6.6vmin;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+#mur .seml .bl{display:flex;flex-direction:column;gap:.9vmin}
+#mur .seml .b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2vmin;align-items:center;font-size:5vmin;line-height:1.2;font-weight:500}
+#mur .seml .b .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mur .seml .b em{font-style:normal;font-weight:400;font-size:4vmin;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+#mur .seml .rien{font-size:4.6vmin;color:var(--mute)}
+#mur .seml li.auj{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.12)}
+#mur .leg{display:flex;gap:5vmin;margin:.6vmin 0 0}
+#mur .serre .seml{gap:1vmin}#mur .serre .seml li{padding:1.1vmin 3vmin}#mur .serre .seml .b{font-size:4.3vmin}#mur .serre .seml .j b{font-size:5.2vmin}#mur .serre .seml .j{font-size:3.6vmin}
+#mur .urgl li .x{-webkit-line-clamp:7}
+#mur .sem .mt h2{white-space:nowrap}
+@media (max-aspect-ratio:1/1){#mur .sem:not(.serre) .seml .b{grid-template-columns:auto minmax(0,1fr);gap:0 2vmin}#mur .sem:not(.serre) .seml .b em{grid-column:2}}
+@media (min-aspect-ratio:1/1){#mur .seml{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:1.5vmin 2.5vmin}#mur .seml .b{font-size:4.8vmin}#mur .urgl li .x{-webkit-line-clamp:5}}
 </style>
 </head>
 <body>
@@ -167,20 +184,28 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
   sig=j.iv+j.ct;prends(JSON.parse(txt));msg('');try{localStorage.setItem('mur-data',txt)}catch(e){}window.__render&&window.__render();
  }catch(e){if(!D){try{const s=localStorage.getItem('mur-data');if(s){prends(JSON.parse(s));window.__render&&window.__render();return}}catch(_){}msg('Pas de données pour l\u2019instant. Nouvel essai dans quelques minutes.')}}};
 /* Écran mural : vieux téléphone posé comme écran, lisible de loin. Plusieurs écrans qui défilent seuls :
-   l'heure et la suite, la journée, à ne pas oublier, bientôt. La nuit, un seul écran très atténué. */
+   l'heure et la suite, la journée, la semaine, à ne pas oublier, bientôt. La nuit, un seul écran très atténué. */
 {const MO={janv:0,jan:0,'févr':1,fevr:1,'fév':1,fev:1,mars:2,mar:2,avr:3,mai:4,juin:5,juil:6,'août':7,aout:7,sept:8,sep:8,oct:9,nov:10,'déc':11,dec:11};
  const dateAv=q=>{const m=/(\d{1,2})\s+([a-zéûè]+)/i.exec(String(q||''));const k=m&&m[2].toLowerCase().replace('.','');if(!m||MO[k]===undefined)return null;const n=nowP();let d=new Date(n.getFullYear(),MO[k],+m[1]);if(d-n<-180*864e5)d=new Date(n.getFullYear()+1,d.getMonth(),d.getDate());return d};
  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  const hhmm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||''));return m?+m[1]+ +m[2]/60:null};
- const fromSem=ds=>{const s=(D.semaine||[]).find(x=>x.date===ds);if(!s)return null;return (s.blocs||[]).map(b=>{const a=hhmm(b.debut);let e=hhmm(b.fin);if(a===null)return null;if(e===null||e<=a)e=e===0?24:a+1;return{cat:b.cat,a,b:e,texte:b.titre}}).filter(Boolean).sort((x,y)=>x.a-y.a)};
+ /* Semaine en cours + semaine suivante (champ « suite ») : le dimanche soir et le lundi matin ont leur planning */
+ const jours=()=>[...(D.semaine||[]),...(D.suite||[])];
+ const fromSem=ds=>{const s=jours().find(x=>x.date===ds);if(!s)return null;return (s.blocs||[]).map(b=>{const a=hhmm(b.debut);let e=hhmm(b.fin);if(a===null)return null;if(e===null||e<=a)e=e===0?24:a+1;return{cat:b.cat,a,b:e,texte:b.titre}}).filter(Boolean).sort((x,y)=>x.a-y.a)};
  const fam=c=>`<span class="fam ${esc(c)}"><i></i>${grp(c)}</span>`;
  const card=(cls,k,c,tt,st)=>`<div class="card ${cls}"><div class="kk">${k}${c?fam(c):''}</div><div class="tt">${esc(tt)}</div>${st?`<div class="st">${st}</div>`:''}</div>`;
  const el=$('mur'),tr=$('mtr'),dt=$('mdots');let shift=0,idx=0,pause=0,last='';
- const HOLD=[20,12,14,12];/* secondes par écran : accueil plus long */
+ const HOLD={acc:20,sem:16,urgs:14};/* secondes par écran : accueil plus long, 12 sinon */
+ const court=s=>{const x=String(s||'').replace(/\s*[–-]\s*(matin|après-midi)$/i,'').replace(/^Entretiens individuels/i,'Entretiens').replace(/^Entra[iî]nement\s+(?=foot)/i,'').replace(/^(Hôpital de jour) Europsy$/i,'$1');return x.charAt(0).toUpperCase()+x.slice(1)};
+ /* Ta semaine : le dimanche, celle qui arrive ; matin et après-midi au même endroit = une seule ligne */
+ const semaineHTML=(n,auj)=>{const dim=n.getDay()===0,A=D.semaine||[],B=D.suite||[];const L=(B.length&&(dim&&A.some(x=>x.date===auj)||B.some(x=>x.date===auj)))?B:A.some(x=>x.date===auj)?A:null;if(!L)return '';
+  const li=L.map(d=>{const bl=[];(d.blocs||[]).map(b=>({cat:b.cat,t:court(b.titre),a:hhmm(b.debut),b:hhmm(b.fin)})).sort((x,y)=>(x.a??-1)-(y.a??-1)).forEach(b=>{const p=bl[bl.length-1];if(p&&p.t===b.t&&p.cat===b.cat&&p.a!==null&&b.a!==null){if(b.b!==null)p.b=b.b;return}bl.push(b)});
+   const q=String(d.jour||'').split(' ');return `<li class="${d.date===auj?'auj':d.date<auj?'passe':''}"><span class="j">${esc(q[0])}<b>${esc(q[1]||'')}</b></span><div class="bl">${bl.length?bl.map(b=>`<div class="b"><span class="fam ${esc(b.cat)}"><i></i></span><span class="t">${esc(b.t)}</span><em>${b.a===null?'Journée':esc(hm(b.a)+(b.b!==null?' – '+hm(b.b):''))}</em></div>`).join(''):'<span class="rien">Rien d\u2019inscrit</span>'}</div></li>`}).join('');
+  return `<section class="ms sem">${head(L===B&&dim?'Semaine prochaine':'Ta semaine',n)}<ul class="seml">${li}</ul><div class="leg">${fam('hdj')}${fam('foot')}${fam('reste')}</div></section>`};
  const clk=n=>String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
  const head=(t,n)=>`<div class="mt"><h2>${t}</h2><span>${clk(n)}</span></div>`;
  /* Tout doit tenir sans défiler : on retire les derniers éléments et on dit combien restent */
- const fit=s=>{const ul=s.querySelector('ul');if(!ul)return;let k=0;
+ const fit=s=>{const ul=s.querySelector('ul');if(!ul)return;if(s.classList.contains('sem')){if(s.scrollHeight>s.clientHeight+1)s.classList.add('serre');return}let k=0;
   for(let g=0;g<40&&s.scrollHeight>s.clientHeight+1;g++){const L=ul.children;if(L.length<=1)break;L[L.length-1].remove();k++}
   if(k){const p=document.createElement('p');p.className='plus';p.textContent='+ '+k+(k>1?' autres':' autre')+' sur le dashboard';ul.after(p);
    for(let g=0;g<20&&s.scrollHeight>s.clientHeight+1&&ul.children.length>1;g++){ul.lastElementChild.remove();k++;p.textContent='+ '+k+' autres sur le dashboard'}}
@@ -207,7 +232,9 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
   const S=[`<section class="ms acc"><div class="mg"><div class="mclk">${clk(n)}</div><div class="mh"><p class="mdate">${esc(jour)}</p>${met}</div></div><div class="cards">${cards}</div>${pie}</section>`];
   if(!nuitM){
    if(P.length)S.push(`<section class="ms">${head('Ta journée',n)}<ul>${P.map(e=>{const st=e.b<=t?'passe':(e===cur?'encours':'');return `<li class="${esc(e.cat)} ${st}"><span class="h">${esc(hm(e.a))}</span><span class="x">${esc(e.texte)}</span><span class="f">${fam(e.cat)}<em>${st==='passe'?'fini':st==='encours'?'en cours':'jusqu\u2019à '+esc(hm(e.b))}</em></span></li>`}).join('')}</ul></section>`);
-   if(frais&&urg.length)S.push(`<section class="ms">${head('À ne pas oublier',n)}<ul class="urgl">${urg.map((u,i)=>`<li class="${esc(u.cat)}"><span class="h">${i+1}</span><span class="x">${esc(u.texte)}</span><span class="f">${fam(u.cat)}</span></li>`).join('')}</ul></section>`);
+   const sm=semaineHTML(n,auj);if(sm)S.push(sm);
+   const uv=frais?urg.filter(u=>{const f=hhmm(u.fin);return f===null||t<f}):[];
+   if(uv.length)S.push(`<section class="ms urgs">${head('À ne pas oublier',n)}<ul class="urgl">${uv.map((u,i)=>`<li class="${esc(u.cat)}"><span class="h">${i+1}</span><span class="x">${esc(u.texte)}</span><span class="f">${fam(u.cat)}</span></li>`).join('')}</ul></section>`);
    if(avD.length)S.push(`<section class="ms">${head('Bientôt',n)}<ul>${avD.map(a=>{const q=String(a.quand||'').split(' ');return `<li class="${esc(a.cat)}"><span class="h">${esc(q.slice(0,2).join(' '))}</span><span class="x">${esc(a.titre||'')}</span><span class="f">${fam(a.cat)}</span></li>`}).join('')}</ul></section>`)}
   const html=S.join('');
   if(html!==last){last=html;tr.innerHTML=html;tr.querySelectorAll('.ms').forEach(fit);if(idx>=S.length)idx=0;tr.scrollLeft=idx*tr.clientWidth}
@@ -215,7 +242,7 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
  const go=(i,smooth)=>{const k=tr.children.length;if(!k)return;idx=(i+k)%k;tr.scrollTo({left:idx*tr.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});[...dt.children].forEach((d,j)=>d.classList.toggle('on',j===idx))};
  /* Défilement seul ; un doigt sur l'écran le met en pause une minute */
  let since=0;setInterval(()=>{if(!D||document.body.classList.contains('mnuit'))return;
-  if(Date.now()<pause)return;since++;if(since>=(HOLD[idx]||12)){since=0;go(idx+1,true)}},1000);
+  if(Date.now()<pause)return;since++;if(since>=(HOLD[['acc','sem','urgs'].find(c=>tr.children[idx]&&tr.children[idx].classList.contains(c))]||12)){since=0;go(idx+1,true)}},1000);
  tr.addEventListener('touchstart',()=>{pause=Date.now()+60000},{passive:true});
  tr.addEventListener('pointerdown',()=>{pause=Date.now()+60000});
  let sr;tr.addEventListener('scroll',()=>{clearTimeout(sr);sr=setTimeout(()=>{const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(i!==idx){idx=i;since=0;[...dt.children].forEach((d,j)=>d.classList.toggle('on',j===idx))}},120)},{passive:true});
