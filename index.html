@@ -123,23 +123,36 @@ body[data-m=hdj],body[data-m=reeduc]{--m:#e8c15a}body[data-m=foot]{--m:#5aa2ff}b
 #mur .urgl li:first-child .h{background:var(--c);color:#111}
 body.mnuit #mur::before,body.mnuit #mur::after{opacity:.06}
 body.mnuit #mur .card{background:#0a0a0b;border-color:#1c1d20;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-/* Ta semaine (21/12/2026) : un jour par ligne, forme + couleur, légende en bas */
-#mur .seml{display:flex;flex-direction:column;gap:1.5vmin}
-#mur .seml li{grid-template-columns:15vmin minmax(0,1fr);gap:0 2.6vmin;padding:2vmin 3vmin;align-items:center}
-#mur .seml .j{font-size:4.2vmin;line-height:1.1;color:var(--mute)}
-#mur .seml .j b{display:block;font-weight:600;font-size:6.6vmin;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
-#mur .seml .bl{display:flex;flex-direction:column;gap:.9vmin}
-#mur .seml .b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2vmin;align-items:center;font-size:5vmin;line-height:1.2;font-weight:500}
-#mur .seml .b .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mur .seml .b em{font-style:normal;font-weight:400;font-size:4vmin;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
-#mur .seml .rien{font-size:4.6vmin;color:var(--mute)}
-#mur .seml li.auj{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.12)}
-#mur .leg{display:flex;gap:5vmin;margin:.6vmin 0 0}
-#mur .serre .seml{gap:1vmin}#mur .serre .seml li{padding:1.1vmin 3vmin}#mur .serre .seml .b{font-size:4.3vmin}#mur .serre .seml .j b{font-size:5.2vmin}#mur .serre .seml .j{font-size:3.6vmin}
-#mur .urgl li .x{-webkit-line-clamp:7}
+/* Ta semaine (22/12/2026) : vrai planning, jours en colonnes et heures à gauche ; chaque famille a sa couleur, sa forme et sa légende */
 #mur .sem .mt h2{white-space:nowrap}
-@media (max-aspect-ratio:1/1){#mur .sem:not(.serre) .seml .b{grid-template-columns:auto minmax(0,1fr);gap:0 2vmin}#mur .sem:not(.serre) .seml .b em{grid-column:2}}
-@media (min-aspect-ratio:1/1){#mur .seml{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:1.5vmin 2.5vmin}#mur .seml .b{font-size:4.8vmin}#mur .urgl li .x{-webkit-line-clamp:5}}
+#mur .ms.sem{gap:1.6vmin}
+#mur .pl{flex:1 1 0;min-height:0;display:grid;grid-template-columns:6.5vmin repeat(7,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:1.4vmin 0}
+#mur .pj{text-align:center;font-size:3.4vmin;line-height:1.1;color:var(--mute);padding:1vmin 0;margin:0 .4vmin;border-radius:2.4vmin}
+#mur .pj b{display:block;font-weight:600;font-size:5.6vmin;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+#mur .pj.auj{background:var(--ink);color:var(--bg)}#mur .pj.auj b{color:var(--bg)}
+#mur .pj.passe{opacity:.5}
+#mur .ph,#mur .pc{position:relative}
+#mur .ph span{position:absolute;right:1.6vmin;transform:translateY(-50%);font-size:3.2vmin;line-height:1;color:var(--mute);font-variant-numeric:tabular-nums}
+#mur .pc{border-left:1px solid var(--gr);background-image:linear-gradient(var(--gr) 1px,transparent 1px);background-size:100% calc(100%/var(--n));border-bottom:1px solid var(--gr)}
+#mur .pc:last-child{border-right:1px solid var(--gr)}
+#mur .pc.auj{background-color:var(--grj)}
+#mur{--gr:rgba(255,255,255,.1);--grj:rgba(255,255,255,.07)}body.jour #mur{--gr:rgba(20,25,40,.12);--grj:rgba(255,255,255,.6)}
+#mur .ev{position:absolute;display:flex;flex-direction:column;gap:1vmin;overflow:hidden;padding:1.1vmin;border-radius:1.4vmin;color:var(--ink);background:color-mix(in srgb,var(--c) 32%,var(--bg));border:.4vmin solid transparent}
+#mur .ev.foot{border-radius:3.4vmin}
+#mur .ev.reste{background:color-mix(in srgb,var(--c) 7%,var(--bg));border-color:var(--c)}
+#mur .ev.cur{background:var(--c);color:var(--bg)}#mur .ev.cur i{background:var(--bg)}#mur .ev.cur.reste i{background:transparent;border-color:var(--bg)}
+#mur .pc.passe .ev,#mur .ev.fini{opacity:.45}
+#mur .ev i{flex:none;width:2.6vmin;height:2.6vmin;background:var(--c)}
+#mur .ev.foot i{border-radius:50%}#mur .ev.reste i{background:transparent;border:.6vmin solid var(--c)}
+#mur .ev p{margin:0;flex:1 1 0;min-height:0;overflow:hidden;font-weight:600;line-height:1.12;letter-spacing:-.01em}
+#mur .ev p em{display:block;font-style:normal;font-weight:400;font-size:.74em;margin-top:.15em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#mur .ev.v{align-items:center;padding-left:0;padding-right:0}#mur .ev.v p{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;text-align:right}
+#mur .ev.v p em{margin:0}
+#mur .ev.mini{padding:0 .8vmin;justify-content:center}#mur .ev.mini i{display:none}#mur .ev.mini p{flex:none;white-space:nowrap;text-overflow:ellipsis}
+#mur .ev.nu i{display:none}#mur .ev.nu{padding-top:.8vmin;padding-bottom:.8vmin;justify-content:center}#mur .ev.nu.v p{text-align:center}
+#mur .leg{display:flex;gap:5vmin;margin:1.4vmin 0 0}
+#mur .urgl li .x{-webkit-line-clamp:7}
+@media (min-aspect-ratio:1/1){#mur .urgl li .x{-webkit-line-clamp:5}#mur .ms.sem{gap:1.2vmin}#mur .pl{gap:.8vmin 0}#mur .sem .mt{margin:0}#mur .sem .mt h2,#mur .sem .mt span{font-size:6vmin}#mur .pj{padding:.5vmin 0;font-size:4vmin}#mur .pj b{display:inline;font-size:4.6vmin}#mur .ph span{font-size:3.4vmin}}
 /* ===== Style A, version jour (6 h - 18 h) : verre clair, halo de la couleur du moment ===== */
 body.jour{color-scheme:light;--bg:#eef0f4;--card:rgba(255,255,255,.6);--card2:rgba(255,255,255,.75);--line:rgba(255,255,255,.9);--ink:#15171c;--mute:#5f6470;--soft:#2f333b;--acc:#15171c;--foot:#1f63d1;--hdj:#8f6400;--reeduc:#8f6400;--reste:#b03a8f;--now:#c45a00;--tagink:#fff;--tabbg:rgba(255,255,255,.7);--dot:rgba(0,0,0,.18);--ring:#b6b8bf;--nowline:#15171c;--hi:inset 0 1px 0 rgba(255,255,255,.95);--sh:0 12px 32px rgba(40,50,80,.10);--glass:blur(26px) saturate(170%);--m:#7fb2ff}
 body.jour[data-m=hdj],body.jour[data-m=reeduc]{--m:#f2c64f}body.jour[data-m=foot]{--m:#7fb2ff}body.jour[data-m=reste]{--m:#f2a6dc}
@@ -159,7 +172,6 @@ body.jour #mur .card,body.jour #mur li{background:rgba(255,255,255,.62);border:1
 body.jour #mur .card.now{background:color-mix(in srgb,var(--c) 14%,rgba(255,255,255,.7));border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
 body.jour #mur li.encours{background:color-mix(in srgb,var(--c) 13%,rgba(255,255,255,.7));border-color:color-mix(in srgb,var(--c) 45%,transparent)}
 body.jour #mur .urgl li .h{background:rgba(20,25,40,.06)}
-body.jour #mur .seml li.auj{border-color:rgba(20,25,40,.22);background:rgba(255,255,255,.92)}
 </style>
 </head>
 <body>
@@ -217,15 +229,34 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
  const el=$('mur'),tr=$('mtr'),dt=$('mdots');let shift=0,idx=0,pause=0,last='';
  const HOLD={acc:20,sem:16,urgs:14};/* secondes par écran : accueil plus long, 12 sinon */
  const court=s=>{const x=String(s||'').replace(/\s*[–-]\s*(matin|après-midi)$/i,'').replace(/^Entretiens individuels/i,'Entretiens').replace(/^Entra[iî]nement\s+(?=foot)/i,'').replace(/^(Hôpital de jour) Europsy$/i,'$1');return x.charAt(0).toUpperCase()+x.slice(1)};
- /* Ta semaine : le dimanche, celle qui arrive ; matin et après-midi au même endroit = une seule ligne */
+ /* Ta semaine en planning : le dimanche, celle qui arrive. Un événement sans heure occupe toute la colonne ; deux en même temps se partagent la largeur */
  const semaineHTML=(n,auj)=>{const dim=n.getDay()===0,A=D.semaine||[],B=D.suite||[];const L=(B.length&&(dim&&A.some(x=>x.date===auj)||B.some(x=>x.date===auj)))?B:A.some(x=>x.date===auj)?A:null;if(!L)return '';
-  const li=L.map(d=>{const bl=[];(d.blocs||[]).map(b=>({cat:b.cat,t:court(b.titre),a:hhmm(b.debut),b:hhmm(b.fin)})).sort((x,y)=>(x.a??-1)-(y.a??-1)).forEach(b=>{const p=bl[bl.length-1];if(p&&p.t===b.t&&p.cat===b.cat&&p.a!==null&&b.a!==null){if(b.b!==null)p.b=b.b;return}bl.push(b)});
-   const q=String(d.jour||'').split(' ');return `<li class="${d.date===auj?'auj':d.date<auj?'passe':''}"><span class="j">${esc(q[0])}<b>${esc(q[1]||'')}</b></span><div class="bl">${bl.length?bl.map(b=>`<div class="b"><span class="fam ${esc(b.cat)}"><i></i></span><span class="t">${esc(b.t)}</span><em>${b.a===null?'Journée':esc(hm(b.a)+(b.b!==null?' – '+hm(b.b):''))}</em></div>`).join(''):'<span class="rien">Rien d\u2019inscrit</span>'}</div></li>`}).join('');
-  return `<section class="ms sem">${head(L===B&&dim?'Semaine prochaine':'Ta semaine',n)}<ul class="seml">${li}</ul><div class="leg">${fam('hdj')}${fam('foot')}${fam('reste')}</div></section>`};
+  const t=n.getHours()+n.getMinutes()/60;
+  const J=L.map(d=>({...d,ev:(d.blocs||[]).map(b=>{const a=hhmm(b.debut);let e=hhmm(b.fin);if(a!==null&&(e===null||e<=a))e=e===null?Math.min(24,a+1):24;return{cat:b.cat,t:court(b.titre),a,b:e,sansFin:!b.fin}})}));
+  const H=J.flatMap(d=>d.ev).filter(e=>e.a!==null);
+  const lo=Math.min(8,...H.map(e=>Math.floor(e.a))),hi=Math.max(20,...H.map(e=>Math.ceil(e.b))),N=hi-lo,pc=x=>(x-lo)/N*100;
+  const ev=(e,d)=>{const j=e.a===null,cur=!j&&d.date===auj&&e.a<=t&&t<e.b,fini=!j&&d.date===auj&&e.b<=t,w=100/e.k;
+   return `<div class="ev ${esc(e.cat)}${cur?' cur':fini?' fini':''}" style="top:calc(${pc(e.x).toFixed(3)}% + 1px);height:max(5vmin,calc(${((e.y-e.x)/N*100).toFixed(3)}% - 2px));left:calc(${(e.l*w).toFixed(2)}% + .4vmin);width:calc(${w.toFixed(2)}% - .8vmin)"><i></i><p><span>${esc(e.t)}</span><em>${j?'Journée':esc(hm(e.a)+(e.sansFin?'':' – '+hm(e.b)))}</em></p></div>`};
+  /* Colonnes partagées entre événements qui se chevauchent */
+  const range=E=>{E.forEach(e=>{e.x=e.a===null?lo:e.a;e.y=e.a===null?hi:e.b});E.sort((p,q)=>p.x-q.x||q.y-p.y);let g=[],fin=-1;const clos=()=>{const k=Math.max(0,...g.map(e=>e.l))+1;g.forEach(e=>e.k=k);g=[]};
+   E.forEach(e=>{if(e.x>=fin){clos();fin=-1}let l=0;while(g.some(o=>o.l===l&&o.y>e.x))l++;e.l=l;g.push(e);fin=Math.max(fin,e.y)});clos();return E};
+  const etat=d=>d.date===auj?' auj':d.date<auj?' passe':'';
+  const tete=J.map(d=>{const q=String(d.jour||'').split(' ');return `<div class="pj${etat(d)}">${esc(q[0])} <b>${esc(q[1]||'')}</b></div>`}).join('');
+  let hs='';for(let h=lo;h<=hi;h+=2)hs+=`<span style="top:${pc(h).toFixed(3)}%">${h}\u00A0h</span>`;
+  return `<section class="ms sem">${head(L===B&&dim?'Semaine prochaine':'Ta semaine',n)}<div class="pl"><div></div>${tete}<div class="ph">${hs}</div>${J.map(d=>`<div class="pc${etat(d)}" style="--n:${N}">${range(d.ev).map(e=>ev(e,d)).join('')}</div>`).join('')}</div><div class="leg">${fam('hdj')}${fam('foot')}${fam('reste')}</div></section>`};
+ /* Le texte de chaque case : le plus gros possible, l'horaire s'il tient, sinon le premier mot */
+ const fitEv=e=>{const p=e.querySelector('p'),sp=p.firstChild,em=p.lastChild,vm=Math.min(innerWidth,innerHeight)/100;
+  if(e.clientHeight<9*vm)e.classList.add('mini');else if(e.clientHeight>e.clientWidth*1.25&&e.clientWidth<20*vm)e.classList.add('v');
+  const mini=e.classList.contains('mini'),v=e.classList.contains('v'),cs=getComputedStyle(e),lg=e.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+1;
+  const ok=()=>(!v||p.offsetWidth<=lg)&&p.scrollWidth<=p.clientWidth+1&&p.scrollHeight<=p.clientHeight+1&&sp.offsetWidth<=p.clientWidth+1;
+  const essai=(M,m)=>{for(let f=M;f>=m;f-=.2){p.style.fontSize=f.toFixed(1)+'vmin';if(ok())return true}return false};
+  const G=v?5:5.2;
+  if(!mini&&essai(G,3.8))return;em.remove();if(essai(mini?4.2:G,3.8))return;if(!mini){e.classList.add('nu');if(essai(G,3.4))return;e.classList.remove('nu')}
+  sp.textContent=sp.textContent.split(' ')[0];if(essai(mini?4.2:G,3.4))return;e.classList.add('nu');essai(G,2.4)};
  const clk=n=>String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
  const head=(t,n)=>`<div class="mt"><h2>${t}</h2><span>${clk(n)}</span></div>`;
  /* Tout doit tenir sans défiler : on retire les derniers éléments et on dit combien restent */
- const fit=s=>{const ul=s.querySelector('ul');if(!ul)return;if(s.classList.contains('sem')){if(s.scrollHeight>s.clientHeight+1)s.classList.add('serre');return}let k=0;
+ const fit=s=>{if(s.classList.contains('sem')){s.querySelectorAll('.ev').forEach(fitEv);return}const ul=s.querySelector('ul');if(!ul)return;let k=0;
   for(let g=0;g<40&&s.scrollHeight>s.clientHeight+1;g++){const L=ul.children;if(L.length<=1)break;L[L.length-1].remove();k++}
   if(k){const p=document.createElement('p');p.className='plus';p.textContent='+ '+k+(k>1?' autres':' autre')+' sur le dashboard';ul.after(p);
    for(let g=0;g<20&&s.scrollHeight>s.clientHeight+1&&ul.children.length>1;g++){ul.lastElementChild.remove();k++;p.textContent='+ '+k+' autres sur le dashboard'}}
