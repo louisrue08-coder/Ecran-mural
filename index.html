@@ -172,6 +172,31 @@ body.jour #mur .card,body.jour #mur li{background:rgba(255,255,255,.62);border:1
 body.jour #mur .card.now{background:color-mix(in srgb,var(--c) 14%,rgba(255,255,255,.7));border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
 body.jour #mur li.encours{background:color-mix(in srgb,var(--c) 13%,rgba(255,255,255,.7));border-color:color-mix(in srgb,var(--c) 45%,transparent)}
 body.jour #mur .urgl li .h{background:rgba(20,25,40,.06)}
+/* Froid du matin, compte à rebours foot, demain (22/12/2026) */
+#mur .fro{display:flex;align-items:center;gap:2.6vmin;font-size:5.6vmin;line-height:1.15;font-weight:600}
+#mur .fro svg{width:8.4vmin;height:8.4vmin;flex:none;color:var(--ink)}
+#mur .fro span{font-weight:400;color:var(--soft)}
+#mur .reb .kk{margin-bottom:2vmin}
+#mur .rg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3vmin}
+#mur .rg b{display:block;font-weight:300;font-size:12vmin;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mur .rg b small{font-weight:500;font-size:4.2vmin;letter-spacing:0;color:var(--soft);margin-left:1vmin}
+#mur .rg b.mot{font-weight:600;font-size:6vmin;line-height:1.9;letter-spacing:-.02em}
+#mur .rg p{margin:1.2vmin 0 0;font-weight:600;font-size:4.5vmin;line-height:1.15}
+#mur .rg em{display:block;font-style:normal;font-size:3.9vmin;line-height:1.3;color:var(--soft)}
+#mur .dem .h1{font-weight:200;font-size:30vmin;line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:1vmin 0 2vmin}
+#mur .dem .pr{font-size:7.6vmin;line-height:1.2;font-weight:600}#mur .dem .pr span{display:block;padding:1.8vmin 0}#mur .dem .pr span+span{border-top:1px solid var(--line,rgba(128,140,160,.35))}
+#mur .dem .puis{margin:0;font-size:5.8vmin;line-height:1.35;color:var(--soft)}#mur .dem .puis b{color:var(--ink);font-weight:600}
+#mur .serre .tt{font-size:6.4vmin;-webkit-line-clamp:1}#mur .serre .st{font-size:4.6vmin}#mur .serre .card{padding:2.2vmin 3.4vmin}#mur .serre .rg b{font-size:10vmin}#mur .serre .rg b.mot{font-size:5.4vmin;line-height:1.76}
+#mur .serre.dem .h1{font-size:18vmin}#mur .serre.dem .pr{font-size:5.6vmin}
+#mur .mini .reb .kk{margin-bottom:.8vmin}#mur .mini .rg p{margin-top:.4vmin;font-size:4.2vmin}#mur .mini .rg em{display:none}#mur .mini .rg b{font-size:9vmin}#mur .mini .rg b.mot{font-size:5vmin;line-height:1.71}#mur .mini .card{padding:1.6vmin 3.4vmin}#mur .mini .cards{gap:1.6vmin}
+body.mnuit #mur .reb,body.mnuit #mur .fro{display:none}
+@media (min-aspect-ratio:1/1){
+ #mur .ms.dem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:2.4vmin 4vmin;align-content:start}
+ #mur .ms.dem .mt{grid-column:1/3}#mur .ms.dem .col{display:flex;flex-direction:column;gap:2.4vmin}
+ #mur .dem .h1{font-size:25vmin}
+ #mur .ms.acc.plein .mclk{font-size:min(13vw,28vh)}
+}
+@media (max-aspect-ratio:1/1){#mur .ms.dem .col{display:contents}}
 </style>
 </head>
 <body>
@@ -227,7 +252,7 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
  const fam=c=>`<span class="fam ${esc(c)}"><i></i>${grp(c)}</span>`;
  const card=(cls,k,c,tt,st)=>`<div class="card ${cls}"><div class="kk">${k}${c?fam(c):''}</div><div class="tt">${esc(tt)}</div>${st?`<div class="st">${st}</div>`:''}</div>`;
  const el=$('mur'),tr=$('mtr'),dt=$('mdots');let shift=0,idx=0,pause=0,last='';
- const HOLD={acc:20,sem:16,urgs:14};/* secondes par écran : accueil plus long, 12 sinon */
+ const HOLD={acc:20,sem:16,urgs:14,dem:16};/* secondes par écran : accueil plus long, 12 sinon */
  const court=s=>{const x=String(s||'').replace(/\s*[–-]\s*(matin|après-midi)$/i,'').replace(/^Entretiens individuels/i,'Entretiens').replace(/^Entra[iî]nement\s+(?=foot)/i,'').replace(/^(Hôpital de jour) Europsy$/i,'$1');return x.charAt(0).toUpperCase()+x.slice(1)};
  /* Ta semaine en planning : le dimanche, celle qui arrive. Un événement sans heure occupe toute la colonne ; deux en même temps se partagent la largeur */
  const semaineHTML=(n,auj)=>{const dim=n.getDay()===0,A=D.semaine||[],B=D.suite||[];const L=(B.length&&(dim&&A.some(x=>x.date===auj)||B.some(x=>x.date===auj)))?B:A.some(x=>x.date===auj)?A:null;if(!L)return '';
@@ -253,10 +278,28 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
   const G=v?5:5.2;
   if(!mini&&essai(G,3.8))return;em.remove();if(essai(mini?4.2:G,3.8))return;if(!mini){e.classList.add('nu');if(essai(G,3.4))return;e.classList.remove('nu')}
   sp.textContent=sp.textContent.split(' ')[0];if(essai(mini?4.2:G,3.4))return;e.classList.add('nu');essai(G,2.4)};
+ const net=t=>String(t||'').replace(/\s*[–-]\s*(matin|après-midi)$/i,'');
+ /* Froid du matin : ligne « matin » du jour ou du lendemain, écrite seulement s'il y a un risque */
+ const FL='<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M25 10l7 7 7-7M25 54l7-7 7 7M8 28l9.5-3-2-9.5M56 36l-9.5 3 2 9.5M8 36l9.5 3-2 9.5M56 28l-9.5-3 2-9.5"/></g>';
+ const froid=(ds,quand)=>{const f=(D.matin||[]).find(x=>x&&x.date===ds);if(!f)return '';const q={gel:'Gel',neige:'Neige',verglas:'Verglas'}[f.etat];if(!q)return '';const v=f.temp==null||f.temp===''?NaN:+f.temp;
+  return `<div class="fro"><svg viewBox="0 0 64 64" aria-hidden="true">${FL}</svg><div>${q} ${quand}${isNaN(v)?'':` <span>· ${String(Math.round(v)||0).replace('-','\u2212')}°</span>`}</div></div>`};
+ /* Compte à rebours foot : les jours se recalculent ici, une date passée disparaît seule */
+ const rebours=n=>{const z=new Date(n.getFullYear(),n.getMonth(),n.getDate());const L=(D.rebours||[]).map(x=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x&&x.date||''));if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return{t:x.titre,d,j:Math.round((d-z)/864e5)}}).filter(x=>x&&x.j>=0).sort((a,b)=>a.j-b.j).slice(0,3);
+  if(!L.length)return '';return `<div class="card reb foot"><div class="kk">Compte à rebours${fam('foot')}</div><div class="rg">${L.map(x=>`<div>${x.j>1?`<b>${x.j}<small>jours</small></b>`:`<b class="mot">${x.j?'Demain':'Aujourd\u2019hui'}</b>`}<p>${esc(x.t)}</p><em>${esc(x.d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''))} ${x.d.getDate()}/${String(x.d.getMonth()+1).padStart(2,'0')}</em></div>`).join('')}</div></div>`};
+ /* Demain, dès 18 h : première heure, lieu, affaires à prendre */
+ const demainHTML=(n,ds)=>{const B=fromSem(ds);if(!B)return '';const s=jours().find(x=>x.date===ds),J=(s.blocs||[]).filter(b=>hhmm(b.debut)===null),X=D.demain&&D.demain.date===ds?D.demain:{},A=(X.affaires||[]).filter(Boolean).slice(0,4),p=B[0];if(!p&&!J.length&&!A.length)return '';
+  
+  const c1=p?`<div class="card ${esc(p.cat)}"><div class="kk">Première heure${fam(p.cat)}</div><div class="h1">${esc(hm(p.a))}</div><div class="tt">${esc(net(p.texte))}</div>${X.lieu?`<div class="st">${esc(X.lieu)}</div>`:''}</div>`:`<div class="card"><div class="tt">${J.length?esc(J[0].titre):'Rien d\u2019inscrit'}</div></div>`;
+  const suite=[];B.slice(1).forEach(b=>{if(net(b.texte)!==net(p.texte)&&!suite.some(o=>net(o.texte)===net(b.texte)))suite.push(b)});
+  const c2=A.length?`<div class="card"><div class="kk">À prendre</div><div class="pr">${A.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div>`:'';
+  const pl=suite.length?`<p class="puis">${suite.slice(0,3).map(b=>`Puis <b>${esc(hm(b.a))}</b> ${esc(court(b.texte))}`).join('<br>')}</p>`:'';
+  const jd=new Date(ds+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long'});
+  return `<section class="ms dem">${head('Demain, '+esc(jd),n)}<div class="col">${c1}${froid(ds,'le matin')}</div><div class="col">${c2}${pl}</div></section>`};
  const clk=n=>String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
  const head=(t,n)=>`<div class="mt"><h2>${t}</h2><span>${clk(n)}</span></div>`;
  /* Tout doit tenir sans défiler : on retire les derniers éléments et on dit combien restent */
- const fit=s=>{if(s.classList.contains('sem')){s.querySelectorAll('.ev').forEach(fitEv);return}const ul=s.querySelector('ul');if(!ul)return;let k=0;
+ const fit=s=>{if(s.classList.contains('sem')){s.querySelectorAll('.ev').forEach(fitEv);return}
+  if(s.classList.contains('acc')||s.classList.contains('dem')){const g=s.querySelector('.mg'),cs=s.querySelector('.cards'),plein=()=>s.scrollHeight>s.clientHeight+1||(g&&innerWidth>innerHeight&&Math.max(g.scrollHeight,cs.scrollHeight)>cs.parentNode.clientHeight*.86);if(plein())s.classList.add('serre','plein');const rb=s.querySelector('.reb');if(rb&&plein())s.classList.add('mini');if(rb&&plein())rb.remove();const pu=s.querySelector('.puis');if(pu&&plein())pu.remove();return}const ul=s.querySelector('ul');if(!ul)return;let k=0;
   for(let g=0;g<40&&s.scrollHeight>s.clientHeight+1;g++){const L=ul.children;if(L.length<=1)break;L[L.length-1].remove();k++}
   if(k){const p=document.createElement('p');p.className='plus';p.textContent='+ '+k+(k>1?' autres':' autre')+' sur le dashboard';ul.after(p);
    for(let g=0;g<20&&s.scrollHeight>s.clientHeight+1&&ul.children.length>1;g++){ul.lastElementChild.remove();k++;p.textContent='+ '+k+' autres sur le dashboard'}}
@@ -274,15 +317,18 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
   let cards='';
   if(cur)cards+=card('now','Maintenant',cur.cat,cur.texte,`jusqu\u2019à <b>${esc(hm(cur.b))}</b>`);
   if(nx)cards+=card('','Ensuite · dans '+esc(dans(nx.a-t)),nx.cat,nx.texte,`à <b>${esc(hm(nx.a))}</b>${nx.lieu?' · '+esc(nx.lieu):''}`);
+  if(cur&&!nx&&h>=18&&dem&&dem[0])cards+=card('','Demain',dem[0].cat,net(dem[0].texte),`à <b>${esc(hm(dem[0].a))}</b>`);
   if(!cur&&!nx){const d1=dem&&dem[0],a1=avD.find(a=>iso(a.d)===dmS);
-   if(d1)cards+=card('','Demain',d1.cat,d1.texte,`à <b>${esc(hm(d1.a))}</b>`);
+   if(d1)cards+=card('','Demain',d1.cat,net(d1.texte),`à <b>${esc(hm(d1.a))}</b>`);
    else if(a1)cards+=card('','Demain',a1.cat,a1.titre,esc(a1.texte||''));
    else cards+=card('','Aujourd\u2019hui','',P.length?'Plus rien d\u2019inscrit':(frais||fromSem(auj)?'Rien d\u2019inscrit':'Le point du jour n\u2019est pas encore arrivé'),'');}
   if(nuitM&&cur&&nx)cards=card('','Ensuite',nx.cat,nx.texte,`à <b>${esc(hm(nx.a))}</b>`);
+  const soir=h>=18,fr=soir?froid(dmS,'demain matin'):t<10?froid(auj,'ce matin'):'';
   const pie=`<p class="mpie">${frais?esc(D.prepare||''):'Le point du jour arrive vers 7\u00A0h\u00A030. En attendant : ton agenda de la semaine.'}</p>`;
-  const S=[`<section class="ms acc"><div class="mg"><div class="mclk">${clk(n)}</div><div class="mh"><p class="mdate">${esc(jour)}</p>${met}</div></div><div class="cards">${cards}</div>${pie}</section>`];
+  const S=[`<section class="ms acc"><div class="mg"><div class="mclk">${clk(n)}</div><div class="mh"><p class="mdate">${esc(jour)}</p>${met}</div>${fr}</div><div class="cards">${cards}${rebours(n)}</div>${pie}</section>`];
   if(!nuitM){
-   if(P.length)S.push(`<section class="ms">${head('Ta journée',n)}<ul>${P.map(e=>{const st=e.b<=t?'passe':(e===cur?'encours':'');return `<li class="${esc(e.cat)} ${st}"><span class="h">${esc(hm(e.a))}</span><span class="x">${esc(e.texte)}</span><span class="f">${fam(e.cat)}<em>${st==='passe'?'fini':st==='encours'?'en cours':'jusqu\u2019à '+esc(hm(e.b))}</em></span></li>`}).join('')}</ul></section>`);
+   const dh=soir?demainHTML(n,dmS):'';if(dh)S.push(dh);
+   else if(P.length)S.push(`<section class="ms">${head('Ta journée',n)}<ul>${P.map(e=>{const st=e.b<=t?'passe':(e===cur?'encours':'');return `<li class="${esc(e.cat)} ${st}"><span class="h">${esc(hm(e.a))}</span><span class="x">${esc(e.texte)}</span><span class="f">${fam(e.cat)}<em>${st==='passe'?'fini':st==='encours'?'en cours':'jusqu\u2019à '+esc(hm(e.b))}</em></span></li>`}).join('')}</ul></section>`);
    const sm=semaineHTML(n,auj);if(sm)S.push(sm);
    const uv=frais?urg.filter(u=>{const f=hhmm(u.fin);return f===null||t<f}):[];
    if(uv.length)S.push(`<section class="ms urgs">${head('À ne pas oublier',n)}<ul class="urgl">${uv.map((u,i)=>`<li class="${esc(u.cat)}"><span class="h">${i+1}</span><span class="x">${esc(u.texte)}</span><span class="f">${fam(u.cat)}</span></li>`).join('')}</ul></section>`);
@@ -293,7 +339,7 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
  const go=(i,smooth)=>{const k=tr.children.length;if(!k)return;idx=(i+k)%k;tr.scrollTo({left:idx*tr.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});[...dt.children].forEach((d,j)=>d.classList.toggle('on',j===idx))};
  /* Défilement seul ; un doigt sur l'écran le met en pause une minute */
  let since=0;setInterval(()=>{if(!D||document.body.classList.contains('mnuit'))return;
-  if(Date.now()<pause)return;since++;if(since>=(HOLD[['acc','sem','urgs'].find(c=>tr.children[idx]&&tr.children[idx].classList.contains(c))]||12)){since=0;go(idx+1,true)}},1000);
+  if(Date.now()<pause)return;since++;if(since>=(HOLD[['acc','sem','urgs','dem'].find(c=>tr.children[idx]&&tr.children[idx].classList.contains(c))]||12)){since=0;go(idx+1,true)}},1000);
  tr.addEventListener('touchstart',()=>{pause=Date.now()+60000},{passive:true});
  tr.addEventListener('pointerdown',()=>{pause=Date.now()+60000});
  let sr;tr.addEventListener('scroll',()=>{clearTimeout(sr);sr=setTimeout(()=>{const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(i!==idx){idx=i;since=0;[...dt.children].forEach((d,j)=>d.classList.toggle('on',j===idx))}},120)},{passive:true});
