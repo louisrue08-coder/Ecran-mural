@@ -38,6 +38,7 @@ body #mur{display:block;position:fixed;top:0;left:0;right:0;bottom:0;background:
 #mur .mdate{font-weight:600;font-size:5.8vmin;line-height:1.1;letter-spacing:-.01em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mur .mmet{display:flex;align-items:center;gap:1.6vmin;flex:none}
 #mur .mmet svg{width:10vmin;height:10vmin}
+body.jour #mur .mmet svg{filter:brightness(.7)}
 #mur .mmet b{display:block;font-weight:300;font-size:6.6vmin;line-height:1;letter-spacing:-.02em;white-space:nowrap}
 #mur .mmet b span{color:var(--mute);font-size:.6em}
 #mur .mmet small{display:block;font-size:3.4vmin;color:var(--mute);margin-top:.6vmin;white-space:nowrap}
@@ -223,7 +224,8 @@ fog:'<path d="M14 36h34a12 12 0 0 0 0-24 16 16 0 0 0-31 5 10 10 0 0 0-3 19z" fil
 rain:'<path d="M14 38h34a12 12 0 0 0 0-24 16 16 0 0 0-31 5 10 10 0 0 0-3 19z" fill="#dfe4f3"/><g stroke="#7cc8ff" stroke-width="4" stroke-linecap="round"><path d="M22 45l-3 8M34 45l-3 8M46 45l-3 8"/></g>',
 snow:'<path d="M14 38h34a12 12 0 0 0 0-24 16 16 0 0 0-31 5 10 10 0 0 0-3 19z" fill="#dfe4f3"/><g fill="#fff"><circle cx="20" cy="49" r="3"/><circle cx="32" cy="54" r="3"/><circle cx="44" cy="49" r="3"/></g>',
 storm:'<path d="M14 38h34a12 12 0 0 0 0-24 16 16 0 0 0-31 5 10 10 0 0 0-3 19z" fill="#b9c2dc"/><path d="M34 40l-8 12h7l-4 10 11-14h-7l4-8z" fill="#f2c14e"/>'};
-const wmo=c=>c<=1?['sun','Ensoleillé']:c===2?['part','Éclaircies']:c===3?['cloud','Couvert']:c<=48?['fog','Brouillard']:c<=57?['rain','Bruine']:c<=67?['rain',c>=63?'Pluie':'Pluie faible']:c<=77?['snow','Neige']:c<=82?['rain','Averses']:c<=86?['snow','Averses de neige']:['storm','Orage'];
+/* Pluie annoncée sous 0,5 mm sur la journée : le ciel est couvert, pas pluvieux (Louis, 23/12/2026). Pluie verglaçante toujours affichée. */
+const wmo=(c,mm)=>mm!=null&&+mm<.5&&(c>=51&&c<=55||c===61||c===63||c===65||c>=80&&c<=82)?['cloud','Couvert']:c<=1?['sun','Ensoleillé']:c===2?['part','Éclaircies']:c===3?['cloud','Couvert']:c<=48?['fog','Brouillard']:c<=57?['rain','Bruine']:c<=67?['rain',c>=63?'Pluie':'Pluie faible']:c<=77?['snow','Neige']:c<=82?['rain','Averses']:c<=86?['snow','Averses de neige']:['storm','Orage'];
 
 let D=null,M=null,urg=[],plan=[];
 const T=x=>{const m=String(x).match(/(\d{1,2})\s*h\s*(\d{2})?/);return m?(+m[1])+(m[2]?+m[2]/60:0):null};
@@ -308,7 +310,7 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
   const n=nowP(),auj=todayStr(),frais=D.date===auj,t=n.getHours()+n.getMinutes()/60,h=n.getHours(),nuitM=h>=22||h<6;
   document.body.classList.toggle('mnuit',nuitM);
   const jr=n.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),jour=jr.charAt(0).toUpperCase()+jr.slice(1);
-  let met='';if(M&&M.code!=null&&frais){const[w,lab]=wmo(+M.code);met=`<div class="mmet"><svg viewBox="0 0 64 64" aria-hidden="true">${ICO[w]}</svg><div><b>${esc(Math.round(M.max))}°<span> / ${esc(Math.round(M.min))}°</span></b><small>${esc(lab)}</small></div></div>`}
+  let met='';if(M&&M.code!=null&&frais){const[w,lab]=wmo(+M.code,M.pluie);met=`<div class="mmet"><svg viewBox="0 0 64 64" aria-hidden="true">${ICO[w]}</svg><div><b>${esc(Math.round(M.max))}°<span> / ${esc(Math.round(M.min))}°</span></b><small>${esc(lab)}</small></div></div>`}
   const P=frais?[...plan].sort((a,b)=>a.a-b.a):(fromSem(auj)||[]);
   const cur=P.find(e=>e.a<=t&&t<e.b),nx=P.find(e=>e.a>t);
   const dmS=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)),dem=fromSem(dmS);
