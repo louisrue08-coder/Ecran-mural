@@ -198,6 +198,13 @@ body.mnuit #mur .reb,body.mnuit #mur .fro{display:none}
  #mur .ms.acc.plein .mclk{font-size:min(13vw,28vh)}
 }
 @media (max-aspect-ratio:1/1){#mur .ms.dem .col{display:contents}}
+/* À table (01/01/2027) : le plat prévu, puis ce qu'il faut sortir du congélateur ou préparer */
+#mur .rep .tt{-webkit-line-clamp:4;font-size:8vmin}#mur .rep .deux .tt{font-size:6.4vmin;-webkit-line-clamp:3}
+#mur .rep .kk{letter-spacing:.02em;text-transform:none;font-size:4.4vmin}
+#mur .rep .af p{margin:0;font-size:5.2vmin;line-height:1.24}#mur .rep .af p+p{margin-top:2.4vmin}
+#mur .rep .af b{display:block;font-weight:600;font-size:.84em;color:var(--mute)}
+#mur .rep.s1 .af p{font-size:4.7vmin}#mur .rep.s1 .tt{font-size:6.2vmin}#mur .rep.s2 .af p{font-size:4.1vmin}#mur .rep.s2 .af p+p{margin-top:1.6vmin}#mur .rep.s2 .tt{font-size:5.6vmin;-webkit-line-clamp:2}#mur .rep.s2 .card{padding:2.2vmin 3.2vmin}
+#mur .rep.s3 .af p{font-size:3.7vmin;line-height:1.2}#mur .rep.s3 .tt{font-size:5vmin}
 </style>
 </head>
 <body>
@@ -297,10 +304,16 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
   const pl=suite.length?`<p class="puis">${suite.slice(0,3).map(b=>`Puis <b>${esc(hm(b.a))}</b> ${esc(court(b.texte))}`).join('<br>')}</p>`:'';
   const jd=new Date(ds+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long'});
   return `<section class="ms dem">${head('Demain, '+esc(jd),n)}<div class="col">${c1}${froid(ds,'le matin')}</div><div class="col">${c2}${pl}</div></section>`};
+ /* À table : menus de Chef Basile (champ « repas », aujourd'hui et demain). Sans menu ce jour-là, pas d'écran */
+ const repasHTML=(n,auj)=>{const r=(D.repas||[]).find(x=>x&&x.date===auj);if(!r)return '';const F=(r.faire||[]).filter(f=>!f.fin||n.getHours()<15),L=[['Ce midi',n.getHours()>=15&&r.soir?null:r.midi],['Ce soir',r.soir]].filter(x=>x[1]);if(!L.length&&!F.length)return '';
+  const c1=L.map(([q,p])=>`<div class="card"><div class="kk">${q}</div><div class="tt">${esc(p.nom)}</div><div class="st">${esc(p.info)}</div></div>`).join('');
+  const c2=`<div class="card af">${F.length?F.map(f=>`<p><b>${esc(f.quand)}</b>${esc(f.texte)}</p>`).join(''):'<p>Rien à préparer d\u2019avance.</p>'}</div>`;
+  return `<section class="ms dem rep">${head('À table',n)}${c1?`<div class="col${L.length>1?' deux':''}">${c1}</div>`:''}<div class="col">${c2}</div></section>`};
  const clk=n=>String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
  const head=(t,n)=>`<div class="mt"><h2>${t}</h2><span>${clk(n)}</span></div>`;
  /* Tout doit tenir sans défiler : on retire les derniers éléments et on dit combien restent */
  const fit=s=>{if(s.classList.contains('sem')){s.querySelectorAll('.ev').forEach(fitEv);return}
+  if(s.classList.contains('rep')){const c=['s1','s2','s3'],bas=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);while([...s.querySelectorAll('.card')].some(x=>x.getBoundingClientRect().bottom>bas+1)&&c.length)s.classList.add(c.shift());return}
   if(s.classList.contains('acc')||s.classList.contains('dem')){const g=s.querySelector('.mg'),cs=s.querySelector('.cards'),plein=()=>s.scrollHeight>s.clientHeight+1||(g&&innerWidth>innerHeight&&Math.max(g.scrollHeight,cs.scrollHeight)>cs.parentNode.clientHeight*.86);if(plein())s.classList.add('serre','plein');const rb=s.querySelector('.reb');if(rb&&plein())s.classList.add('mini');if(rb&&plein())rb.remove();const pu=s.querySelector('.puis');if(pu&&plein())pu.remove();return}const ul=s.querySelector('ul');if(!ul)return;let k=0;
   for(let g=0;g<40&&s.scrollHeight>s.clientHeight+1;g++){const L=ul.children;if(L.length<=1)break;L[L.length-1].remove();k++}
   if(k){const p=document.createElement('p');p.className='plus';p.textContent='+ '+k+(k>1?' autres':' autre')+' sur le dashboard';ul.after(p);
@@ -331,6 +344,7 @@ const charge=async()=>{if(!cle){msg('Ouvre le lien complet que Lucho t\u2019a do
   if(!nuitM){
    const dh=soir?demainHTML(n,dmS):'';if(dh)S.push(dh);
    else if(P.length)S.push(`<section class="ms">${head('Ta journée',n)}<ul>${P.map(e=>{const st=e.b<=t?'passe':(e===cur?'encours':'');return `<li class="${esc(e.cat)} ${st}"><span class="h">${esc(hm(e.a))}</span><span class="x">${esc(e.texte)}</span><span class="f">${fam(e.cat)}<em>${st==='passe'?'fini':st==='encours'?'en cours':'jusqu\u2019à '+esc(hm(e.b))}</em></span></li>`}).join('')}</ul></section>`);
+   const rp=repasHTML(n,auj);if(rp)S.push(rp);
    const sm=semaineHTML(n,auj);if(sm)S.push(sm);
    const uv=frais?urg.filter(u=>{const f=hhmm(u.fin);return f===null||t<f}):[];
    if(uv.length)S.push(`<section class="ms urgs">${head('À ne pas oublier',n)}<ul class="urgl">${uv.map((u,i)=>`<li class="${esc(u.cat)}"><span class="h">${i+1}</span><span class="x">${esc(u.texte)}</span><span class="f">${fam(u.cat)}</span></li>`).join('')}</ul></section>`);
